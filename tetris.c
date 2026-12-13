@@ -113,24 +113,38 @@ void game_update(Game *game, const GameInput *input, double now) {
     double delay = input->soft_drop ? 0.05 : fall_delay;
 
     // gravity
-    if (input->hard_drop || now - game->last_fall >= delay) {
+    if (input->hard_drop) {
+      game->py = game_landing_y(game);
+    } else if (now - game->last_fall >= delay) {
       game->last_fall = now;
       if (fits(game, game->piece, game->rot, game->px, game->py + 1)) {
         game->py++;
-      } else {
-        lock_piece(game);
-        game->score += clear_lines(game) * 100;
-
-        game->piece = GetRandomValue(0, 6);
-        game->rot = 0;
-        game->px = WIDTH / 2 - 2;
-        game->py = -1;
-
-        if (!fits(game, game->piece, game->rot, game->px,
-                  game->py)) { // game over
-          game->is_game_over = 1;
-        }
       }
+    }
+
+    int grounded = !fits(game, game->piece, game->rot, game->px, game->py + 1);
+
+    if (!grounded) {
+      game->grounded_since = -1.0;
+    } else if (game->grounded_since < 0.0) {
+      game->grounded_since = now;
+    }
+
+    if (input->hard_drop || (grounded && now - game->grounded_since >= 0.35)) {
+      lock_piece(game);
+      game->score += clear_lines(game) * 100;
+
+      game->piece = GetRandomValue(0, 6);
+      game->rot = 0;
+      game->px = WIDTH / 2 - 2;
+      game->py = -1;
+
+      if (!fits(game, game->piece, game->rot, game->px,
+                game->py)) { // game over
+        game->is_game_over = 1;
+      }
+      game->grounded_since = -1.0;
+      game->last_fall = now;
     }
   }
 }

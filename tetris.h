@@ -16,6 +16,7 @@ typedef struct Game {
   int px;
   int py;
   double last_fall;
+  double grounded_since;
 } Game;
 
 typedef struct GameInput {
