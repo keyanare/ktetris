@@ -82,12 +82,50 @@ int game_landing_y(const Game *game) {
   return y;
 }
 
+static void bag_shuffle(Game* game) {
+  for (int i = 0; i < 7; i++) {
+    game->bag[i] = i;
+  }
+
+  for (int i = 6; i > 0; i--) {
+    int j = GetRandomValue(1, 6);
+    int temp = game->bag[i];
+    game->bag[i] = game->bag[j];
+    game->bag[i] = temp;
+  }
+
+  game->bag_index = 0;
+}
+
+static int bag_next(Game *game) {
+  if (game->bag_index == 7) {
+    bag_shuffle(game);
+  }
+
+  return game->bag[game->bag_index++];
+}
+
+void game_init(Game *game, double now) {
+  *game = (Game) {
+      .bag_index = 7,
+      .px = WIDTH / 2 - 2,
+      .py = -1,
+      .last_fall = now,
+      .score = 0,
+      .is_game_over = 0,
+      .grounded_since = -1.0,
+  };
+
+  game->piece = bag_next(game);
+}
+
 void game_update(Game *game, const GameInput *input, double now) {
   if (game->is_game_over) {
     if (input->restart) {
       memset(game->field, 0, sizeof(game->field));
       game->score = 0;
       game->last_fall = now;
+      game->grounded_since = -1.0;
       game->is_game_over = 0;
     }
   } else {

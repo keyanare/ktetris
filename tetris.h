@@ -12,6 +12,8 @@ typedef struct Game {
   int score;
   int is_game_over;
   int piece;
+  int bag[7];
+  int bag_index;
   int rot;
   int px;
   int py;
@@ -34,5 +36,6 @@ int fits(const Game *game, int piece, int rot, int px, int py);
 void lock_piece(Game *game);
 int clear_lines(Game *game);
 int game_landing_y(const Game *game);
+void game_init(Game *game, double now);
 
 #endif

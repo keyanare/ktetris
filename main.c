@@ -63,14 +63,8 @@ int main(void) {
   const Font font = LoadFontEx("./resources/font.ttf", 16, NULL, 0);
   SetTextureFilter(font.texture, TEXTURE_FILTER_POINT);
 
-  Game game = {
-      .piece = GetRandomValue(0, 6),
-      .px = WIDTH / 2 - 2,
-      .py = -1,
-      .last_fall = GetTime(),
-      .score = 0,
-      .is_game_over = 0,
-  };
+  Game game;
+  game_init(&game, GetTime());
 
   while (!WindowShouldClose()) {
     GameInput input = read_input();
