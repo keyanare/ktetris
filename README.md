@@ -11,21 +11,55 @@ A small falling-block game written in C with raylib.
 | ← / → | Move the piece left or right |
 | ↑ | Rotate the piece |
 | ↓ | Soft drop |
+| P | Pause the game |
 | Space | Hard drop |
 | Enter | Restart after game over |
 
 ## Build and run
 
-You will need CMake 3.22 or newer, Git and a C/C++ toolchain.
+### Requirements
+
+- CMake 3.22 or newer
+- Git
+- C/C++ Toolchain
+
+### Native build
 
 ```sh
-cmake -B build
+cmake -S . -B build
 cmake --build build
 ```
 
+Run on Linux or macOS:
+
 ```sh
-./build/tetris
+./build/ktetris
 ```
+
+### macOS build using presets
+
+```sh
+cmake --preset macos
+cmake --build --preset macos
+./build/ktetris
+```
+
+### Cross-compiling for Windows from macOS
+
+Install mingw-w64:
+
+```sh
+brew install mingw-w64
+```
+
+Configure and build:
+
+```sh
+cmake --preset windows
+cmake --build --preset windows
+```
+
+Keep the `resources/` directory alongside the executable when distributing the game.
 
 ## Font
 

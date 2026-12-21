@@ -20,6 +20,16 @@ static const Color COLORS[8] = {
     {110, 143, 205, 255}, // J
 };
 
+static void draw_piece(int piece, int rot, int px, int py, Color color) {
+  for (int y = 0; y < 4; y++) {
+    for (int x = 0; x < 4; x++) {
+      if (has_tetris_piece(piece, rot, x, y)) {
+        DrawRectangle(px + x * CELL, py + y * CELL, CELL - 1, CELL - 1, color);
+      }
+    }
+  }
+}
+
 void draw_game(const Game *game, Font font) {
   ClearBackground(WINDOW_BACKGROUND);
 
@@ -45,16 +55,21 @@ void draw_game(const Game *game, Font font) {
     int ghost_piece_y = game_landing_y(game);
     const Color ghost_color = Fade(COLORS[game->piece + 1], 0.3f);
 
-    for (int y = 0; y < 4; y++)
-      for (int x = 0; x < 4; x++)
-        if (has_tetris_piece(game->piece, game->rot, x, y)) {
-          DrawRectangle((game->px + x) * CELL, (game->py + y) * CELL, CELL - 1,
-                        CELL - 1, COLORS[game->piece + 1]);
-          DrawRectangle((game->px + x) * CELL, (ghost_piece_y + y) * CELL,
-                        CELL - 1, CELL - 1, ghost_color);
-        }
+    // ghost piece
+    draw_piece(game->piece, game->rot, game->px * CELL, ghost_piece_y * CELL, ghost_color);
+    // current piece
+    draw_piece(game->piece, game->rot, game->px * CELL, game->py * CELL, COLORS[game->piece + 1]);
+    // next piece
+    draw_piece(game->next_piece, 0, WIDTH * CELL + 15, 120, COLORS[game->next_piece + 1]);
 
     DrawTextEx(font, TextFormat("Score:\n%d", game->score),
                (Vector2){.x = WIDTH * CELL + 24, .y = 20}, 16, 1, SCORE_TEXT);
+
+    DrawTextEx(font, "Next:", (Vector2){.x = WIDTH * CELL + 24, .y = 90}, 16, 1, SCORE_TEXT);
+
+    if (game->is_paused) { 
+      DrawRectangle(0, 0, WIDTH * CELL + 160, HEIGHT * CELL, Fade(WINDOW_BACKGROUND, 0.7f)); 
+      DrawTextEx(font, "Paused", (Vector2){.x = (WIDTH * CELL) / 2 + 16, .y = (HEIGHT * CELL - 32) / 2}, 16, 1, SCORE_TEXT);
+    } 
   }
 }

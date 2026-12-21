@@ -30,22 +30,30 @@ static int key_repeat(int key, double *next) {
 }
 
 GameInput read_input(void) {
-  int move_left, move_right, rotate, soft_drop, hard_drop, restart;
+  int move_left, move_right, rotate, soft_drop, hard_drop, restart, pause;
   static double next_left = 0, next_right = 0;
 
   move_left = key_repeat(KEY_LEFT, &next_left);
   move_right = key_repeat(KEY_RIGHT, &next_right);
+
+  if (IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_RIGHT)) {
+    move_left = 0;
+    move_right = 0;
+  }
+
   rotate = IsKeyPressed(KEY_UP);
   soft_drop = IsKeyDown(KEY_DOWN);
   hard_drop = IsKeyPressed(KEY_SPACE);
   restart = IsKeyPressed(KEY_ENTER);
+  pause = IsKeyPressed(KEY_P);
 
   return (GameInput){.move_left = move_left,
                      .move_right = move_right,
                      .rotate = rotate,
                      .soft_drop = soft_drop,
                      .hard_drop = hard_drop,
-                     .restart = restart};
+                     .restart = restart,
+                     .pause = pause};
 }
 
 int main(void) {

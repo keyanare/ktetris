@@ -88,10 +88,10 @@ static void bag_shuffle(Game* game) {
   }
 
   for (int i = 6; i > 0; i--) {
-    int j = GetRandomValue(1, 6);
+    int j = GetRandomValue(0, i);
     int temp = game->bag[i];
     game->bag[i] = game->bag[j];
-    game->bag[i] = temp;
+    game->bag[j] = temp;
   }
 
   game->bag_index = 0;
@@ -102,7 +102,9 @@ static int bag_next(Game *game) {
     bag_shuffle(game);
   }
 
-  return game->bag[game->bag_index++];
+  int piece = game->bag[game->bag_index++];
+
+  return piece;
 }
 
 void game_init(Game *game, double now) {
@@ -114,20 +116,33 @@ void game_init(Game *game, double now) {
       .score = 0,
       .is_game_over = 0,
       .grounded_since = -1.0,
+      .is_paused = 0,
   };
 
   game->piece = bag_next(game);
+  game->next_piece = bag_next(game);
 }
 
 void game_update(Game *game, const GameInput *input, double now) {
   if (game->is_game_over) {
     if (input->restart) {
-      memset(game->field, 0, sizeof(game->field));
-      game->score = 0;
-      game->last_fall = now;
-      game->grounded_since = -1.0;
-      game->is_game_over = 0;
+      game_init(game, now);
     }
+  } else if (input->pause) {
+    if (!game->is_paused) {
+      game->paused_since = now;
+    } else {
+      double pause_duration = now - game->paused_since;
+
+      game->last_fall += pause_duration;
+
+      if (game->grounded_since >= 0.0) {
+        game->grounded_since += pause_duration;
+      }
+    }
+    game->is_paused = !game->is_paused;
+  } else if (game->is_paused) {
+    return;
   } else {
     if (input->move_left &&
         fits(game, game->piece, game->rot, game->px - 1, game->py)) {
@@ -143,11 +158,6 @@ void game_update(Game *game, const GameInput *input, double now) {
     }
 
     const double fall_delay = 0.5;
-
-    if (input->hard_drop) {
-      game->py = game_landing_y(game);
-    }
-
     double delay = input->soft_drop ? 0.05 : fall_delay;
 
     // gravity
@@ -169,10 +179,13 @@ void game_update(Game *game, const GameInput *input, double now) {
     }
 
     if (input->hard_drop || (grounded && now - game->grounded_since >= 0.35)) {
-      lock_piece(game);
-      game->score += clear_lines(game) * 100;
+      static const int line_scores[5] = {0, 100, 300, 500, 800};
 
-      game->piece = GetRandomValue(0, 6);
+      lock_piece(game);
+      game->score += line_scores[clear_lines(game)];
+
+      game->piece = game->next_piece;
+      game->next_piece = bag_next(game);
       game->rot = 0;
       game->px = WIDTH / 2 - 2;
       game->py = -1;
@@ -184,5 +197,5 @@ void game_update(Game *game, const GameInput *input, double now) {
       game->grounded_since = -1.0;
       game->last_fall = now;
     }
-  }
+  } 
 }

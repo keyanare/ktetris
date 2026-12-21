@@ -12,6 +12,7 @@ typedef struct Game {
   int score;
   int is_game_over;
   int piece;
+  int next_piece;
   int bag[7];
   int bag_index;
   int rot;
@@ -19,6 +20,8 @@ typedef struct Game {
   int py;
   double last_fall;
   double grounded_since;
+  int is_paused;
+  double paused_since;
 } Game;
 
 typedef struct GameInput {
@@ -28,6 +31,7 @@ typedef struct GameInput {
   int soft_drop;
   int hard_drop;
   int restart;
+  int pause;
 } GameInput;
 
 void game_update(Game *game, const GameInput *input, double now);
