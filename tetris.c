@@ -3,30 +3,86 @@
 #include <string.h>
 
 static const char *SHAPES[7] = {
-    "..X...X...X...X.", // I
-    "..X..XX...X.....", // T
-    ".....XX..XX.....", // O
-    "..X..XX..X......", // Z
-    ".X...XX...X.....", // S
-    ".X...X...XX.....", // L
-    "..X...X..XX....."  // J
+    // I
+    "...."
+    "XXXX"
+    "...."
+    "....",
+    // T
+    ".X.."
+    "XXX."
+    "...."
+    "....", 
+    // O
+    ".XX."
+    ".XX."
+    "...."
+    "....", 
+    // Z
+    "XX.."
+    ".XX."
+    "...."
+    "....", 
+    // S
+    ".XX."
+    "XX.."
+    "...."
+    "....", 
+    // L
+    "..X."
+    "XXX."
+    "...."
+    "....",
+    // J
+    "X..."
+    "XXX."
+    "...."
+    "...."  
 };
 
-static int rot_index(int rot, int x, int y) {
+typedef struct {
+  int x;
+  int y;
+} Kick;
+
+static const Kick KICKS_JLSTZ[4][5] = {
+  {{0, 0}, {-1, 0}, {-1, -1}, {0, 2}, {-1, 2}},
+  {{0, 0}, {1, 0}, {1, 1}, {0, -2}, {1, -2}},
+  {{0, 0}, {1, 0}, {1, -1}, {0, 2}, {1, 2}},
+  {{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}}
+};
+
+static const Kick KICKS_I[4][5] = {
+  {{0, 0}, {-2, 0}, {1, 0}, {-2, 1}, {1, -2}},
+  {{0, 0}, {-1, 0}, {2, 0}, {-1, -2}, {2, 1}},
+  {{0, 0}, {2, 0}, {-1, 0}, {2, -1}, {-1, 2}},
+  {{0, 0}, {1, 0}, {-2, 0}, {1, 2}, {-2, -1}}
+};
+
+static int rot_index(int rot, int x, int y, int size) {
+  int n = size - 1;
   switch (rot % 4) {
   case 0:
     return y * 4 + x;
   case 1:
-    return 12 + y - x * 4;
+    return (n - x) * 4 + y;
   case 2:
-    return 15 - y * 4 - x;
+    return (n - y) * 4 + n - x;
   default:
-    return 3 - y + x * 4;
+    return x * 4 + n - y;
   }
 }
 
 int has_tetris_piece(int piece, int rot, int x, int y) {
-  return SHAPES[piece][rot_index(rot, x, y)] == 'X';
+  if (piece == 2)
+    rot = 0;
+
+  int size = piece == 0 ? 4 : 3;
+
+  if (x < 0 || y < 0 || x >= size || y >= size)
+    return 0;
+
+  return SHAPES[piece][rot_index(rot, x, y, size)] == 'X';
 }
 
 int fits(const Game *game, int piece, int rot, int px, int py) {
@@ -82,7 +138,28 @@ int game_landing_y(const Game *game) {
   return y;
 }
 
-static void bag_shuffle(Game* game) {
+static void try_rotate(Game *game) {
+  if (game->piece == 2)
+    return;
+
+  int next_rot = (game->rot + 1) % 4;
+
+  const Kick *kicks = game->piece == 0 ? KICKS_I[game->rot] : KICKS_JLSTZ[game->rot];
+
+  for (int i = 0; i < 5; i++) {
+    int nx = game->px + kicks[i].x;
+    int ny = game->py + kicks[i].y;
+
+    if (fits(game, game->piece, next_rot, nx, ny)) {
+      game->px = nx;
+      game->py = ny;
+      game->rot = next_rot;
+      return;
+    }
+  }
+}
+
+static void bag_shuffle(Game *game) {
   for (int i = 0; i < 7; i++) {
     game->bag[i] = i;
   }
@@ -108,7 +185,7 @@ static int bag_next(Game *game) {
 }
 
 void game_init(Game *game, double now) {
-  *game = (Game) {
+  *game = (Game){
       .bag_index = 7,
       .px = WIDTH / 2 - 2,
       .py = -1,
@@ -152,9 +229,8 @@ void game_update(Game *game, const GameInput *input, double now) {
         fits(game, game->piece, game->rot, game->px + 1, game->py)) {
       game->px++;
     }
-    if (input->rotate &&
-        fits(game, game->piece, game->rot + 1, game->px, game->py)) {
-      game->rot++;
+    if (input->rotate) {
+      try_rotate(game);
     }
 
     const double fall_delay = 0.5;
@@ -197,5 +273,5 @@ void game_update(Game *game, const GameInput *input, double now) {
       game->grounded_since = -1.0;
       game->last_fall = now;
     }
-  } 
+  }
 }

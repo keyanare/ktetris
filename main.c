@@ -45,7 +45,7 @@ GameInput read_input(void) {
   soft_drop = IsKeyDown(KEY_DOWN);
   hard_drop = IsKeyPressed(KEY_SPACE);
   restart = IsKeyPressed(KEY_ENTER);
-  pause = IsKeyPressed(KEY_P);
+  pause = IsKeyPressed(KEY_ESCAPE);
 
   return (GameInput){.move_left = move_left,
                      .move_right = move_right,
@@ -70,6 +70,8 @@ int main(void) {
 
   const Font font = LoadFontEx("./resources/font.ttf", 16, NULL, 0);
   SetTextureFilter(font.texture, TEXTURE_FILTER_POINT);
+
+  SetExitKey(KEY_NULL);
 
   Game game;
   game_init(&game, GetTime());

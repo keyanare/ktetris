@@ -56,20 +56,28 @@ void draw_game(const Game *game, Font font) {
     const Color ghost_color = Fade(COLORS[game->piece + 1], 0.3f);
 
     // ghost piece
-    draw_piece(game->piece, game->rot, game->px * CELL, ghost_piece_y * CELL, ghost_color);
+    draw_piece(game->piece, game->rot, game->px * CELL, ghost_piece_y * CELL,
+               ghost_color);
     // current piece
-    draw_piece(game->piece, game->rot, game->px * CELL, game->py * CELL, COLORS[game->piece + 1]);
+    draw_piece(game->piece, game->rot, game->px * CELL, game->py * CELL,
+               COLORS[game->piece + 1]);
     // next piece
-    draw_piece(game->next_piece, 0, WIDTH * CELL + 15, 120, COLORS[game->next_piece + 1]);
+    draw_piece(game->next_piece, 0, WIDTH * CELL + 20, 120,
+               COLORS[game->next_piece + 1]);
 
     DrawTextEx(font, TextFormat("Score:\n%d", game->score),
                (Vector2){.x = WIDTH * CELL + 24, .y = 20}, 16, 1, SCORE_TEXT);
 
-    DrawTextEx(font, "Next:", (Vector2){.x = WIDTH * CELL + 24, .y = 90}, 16, 1, SCORE_TEXT);
+    DrawTextEx(font, "Next:", (Vector2){.x = WIDTH * CELL + 24, .y = 90}, 16, 1,
+               SCORE_TEXT);
 
-    if (game->is_paused) { 
-      DrawRectangle(0, 0, WIDTH * CELL + 160, HEIGHT * CELL, Fade(WINDOW_BACKGROUND, 0.7f)); 
-      DrawTextEx(font, "Paused", (Vector2){.x = (WIDTH * CELL) / 2 + 16, .y = (HEIGHT * CELL - 32) / 2}, 16, 1, SCORE_TEXT);
-    } 
+    if (game->is_paused) {
+      DrawRectangle(0, 0, WIDTH * CELL + 160, HEIGHT * CELL,
+                    Fade(WINDOW_BACKGROUND, 0.7f));
+      DrawTextEx(font, "Paused",
+                 (Vector2){.x = (WIDTH * CELL) / 2 + 16,
+                           .y = (HEIGHT * CELL - 32) / 2},
+                 16, 1, SCORE_TEXT);
+    }
   }
 }

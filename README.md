@@ -44,7 +44,7 @@ cmake --build --preset macos
 ./build/ktetris
 ```
 
-### Cross-compiling for Windows from macOS
+### Cross-compiling for Windows from macOS and Linux
 
 Install mingw-w64:
 
