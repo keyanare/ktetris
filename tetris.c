@@ -1,6 +1,7 @@
 #include "tetris.h"
 #include "raylib.h"
 #include <string.h>
+#include <stdio.h>
 
 static const char *SHAPES[7] = {
     // I
@@ -187,6 +188,7 @@ static int bag_next(Game *game) {
 void game_init(Game *game, double now) {
   *game = (Game){
       .bag_index = 7,
+      .held_piece = -1,
       .px = WIDTH / 2 - 2,
       .py = -1,
       .last_fall = now,
@@ -232,6 +234,23 @@ void game_update(Game *game, const GameInput *input, double now) {
     if (input->rotate) {
       try_rotate(game);
     }
+    if (input->hold && !game->hold_used) {
+      if (game->held_piece == -1) {
+        game->held_piece = game->piece;
+        game->piece = game->next_piece;
+        game->next_piece = bag_next(game);
+      } else {
+        int temp = game->piece;
+        game->piece = game->held_piece;
+        game->held_piece = temp;
+      }
+      game->rot = 0;
+      game->px = WIDTH / 2 - 2;
+      game->py = -1;
+      game->grounded_since = -1.0;
+      game->last_fall = now;
+      game->hold_used = true;
+    }
 
     const double fall_delay = 0.5;
     double delay = input->soft_drop ? 0.05 : fall_delay;
@@ -265,6 +284,7 @@ void game_update(Game *game, const GameInput *input, double now) {
       game->rot = 0;
       game->px = WIDTH / 2 - 2;
       game->py = -1;
+      game->hold_used = false;
 
       if (!fits(game, game->piece, game->rot, game->px,
                 game->py)) { // game over
